@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Parse each spec.md, generate pytest files, and run them.
+# Check each spec.md, generate pytest files, and run them.
 # Extra arguments go to pytest, for example: ./run-acceptance-tests.sh -k worker
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -11,9 +11,16 @@ if ! .venv/bin/python -c "import pytest" 2>/dev/null; then
   .venv/bin/python -m pip install --quiet -r acceptance/requirements.txt
 fi
 
+shopt -s nullglob
+specs=(features/*/spec.md)
+if [ ${#specs[@]} -eq 0 ]; then
+  echo "No spec.md files found in features/" >&2
+  exit 1
+fi
+.venv/bin/python -m acceptance.check "${specs[@]}"
+
 tests=()
-for spec in features/*/spec.md; do
-  [ -e "$spec" ] || continue
+for spec in "${specs[@]}"; do
   dir=$(dirname "$spec")
   name=$(basename "$dir" | tr '-' '_')
   rm -rf "$dir/.build/generated"
@@ -23,8 +30,4 @@ for spec in features/*/spec.md; do
   tests+=("$dir/.build/generated/test_$name.py")
 done
 
-if [ ${#tests[@]} -eq 0 ]; then
-  echo "No spec.md files found in features/" >&2
-  exit 1
-fi
 .venv/bin/python -m pytest "${tests[@]}" "$@"

@@ -12,6 +12,7 @@ Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for e
 
 - `acceptance/generator.py`: turns scenarios into test functions. It should rarely change.
 - `acceptance/handlers.py`: one function per step sentence. The comment at the top lists what the app must provide.
+- `acceptance/check.py`: runs first. It stops the run if a spec line is unknown or a step has no handler. Its own tests: `.venv/bin/python -m pytest acceptance`.
 - `acceptance/dae_gherkin.py`: copy of the parser from the engineer plugin 0.52.0. Do not edit it.
 
 ### Rules
@@ -21,4 +22,4 @@ Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for e
 - `.build/` is not committed.
 - On a failure, report the `spec.md` and the scenario name.
 - Before a push, ask the user whether to run the full acceptance tests.
-- Use only `Given`, `When`, `Then` and `And` for steps. The parser silently ignores lines it does not know, such as `But` or a typo.
+- Use only `Given`, `When`, `Then` and `And` for steps. After the first scenario, do not write normal text in a `spec.md`. The check reports both.
