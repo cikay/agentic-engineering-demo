@@ -19,16 +19,19 @@ architecture:
   layers:
     - name: api
       paths: ["app/api/**"]
-      may_not_import: [repositories]
+      may_not_import: [repositories, tasks]
+    - name: tasks
+      paths: ["app/tasks/**"]
+      may_not_import: [api, repositories]
     - name: services
       paths: ["app/services/**"]
-      may_not_import: [api]
+      may_not_import: [api, tasks]
     - name: repositories
       paths: ["app/repositories/**"]
-      may_not_import: [api, services]
+      may_not_import: [api, tasks, services]
     - name: domain
       paths: ["app/domain/**"]
-      may_not_import: [api, services, repositories]
+      may_not_import: [api, tasks, services, repositories]
 
 quality_thresholds:
   crap_max: 30
