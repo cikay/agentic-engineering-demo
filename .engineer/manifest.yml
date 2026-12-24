@@ -1,0 +1,66 @@
+methodology_version: "0.2"
+methodology_root: ./
+charter: CHARTER.md
+features_root: features/
+
+roadmap:
+  type: local
+tracker:
+  type: local
+
+team:
+  default_roles:
+    - architect
+    - implementer
+    - reviewer
+    - verifier
+
+architecture:
+  layers:
+    - name: api
+      paths: ["app/api/**"]
+      may_not_import: [repositories]
+    - name: services
+      paths: ["app/services/**"]
+      may_not_import: [api]
+    - name: repositories
+      paths: ["app/repositories/**"]
+      may_not_import: [api, services]
+    - name: domain
+      paths: ["app/domain/**"]
+      may_not_import: [api, services, repositories]
+
+quality_thresholds:
+  crap_max: 30
+  coverage_min: 80
+  mutation_score_min: 70
+
+# mutation.tool is not set yet. Run dae_mutool.py record after pyproject.toml exists.
+mutation:
+  scope: changed_functions
+  cadence: on_demand
+
+verification:
+  enforce_independence: true
+  apply_to_checkpoints: [7, 8]
+
+validation:
+  clis:
+    available: [gh, docker]
+    suggested: []
+
+autonomy:
+  default_level: low
+  allowed_levels: [low]
+
+remote:
+  ready: false
+  channel: none
+  stdio_mcp_blocker: false
+  notes: "No git remote yet"
+
+agentic_summary:
+  storage: handoffs/
+  format: markdown
+
+# verify_app and infra are not set yet. Add them when the app can run.
