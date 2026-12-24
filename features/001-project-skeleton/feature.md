@@ -29,8 +29,8 @@ In scope:
 - Docker Compose with the API, PostgreSQL, Redis, a Celery worker and Celery Beat
 - Celery setup with Redis as the broker, and a small test task that shows the worker runs jobs
 - Settings from environment variables, with a `.env.example` file
-- SQLAlchemy connection and Alembic setup
-- Health check endpoint that checks PostgreSQL and Redis
+- SQLAlchemy connection and Alembic setup. Migrations run with a separate command, not at app start
+- Health check endpoint that checks PostgreSQL, Redis and the Celery worker
 - `pytest` and `ruff` setup
 
 Out of scope:
