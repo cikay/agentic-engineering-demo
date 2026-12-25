@@ -1,7 +1,7 @@
+# The API, the worker and the scheduler share one image. Only the API builds it.
 x-app: &app
-  build:
-    context: .
-    target: app
+  image: ${COMPOSE_PROJECT_NAME}-app
+  pull_policy: never
   environment: &settings
     POSTGRES_HOST: postgres
     POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env}
@@ -17,6 +17,9 @@ x-app: &app
 services:
   api:
     <<: *app
+    build:
+      context: .
+      target: app
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     healthcheck:

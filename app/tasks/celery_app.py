@@ -7,7 +7,10 @@ app.conf.update(
     timezone="UTC",
     task_ignore_result=True,
     broker_connection_retry_on_startup=True,
-    beat_schedule={"test-job": {"task": "test_job", "schedule": 60}},
+    beat_schedule={
+        # If the worker was stopped, it skips jobs older than 60 seconds when it starts again.
+        "test-job": {"task": "test_job", "schedule": 60, "options": {"expires": 60}},
+    },
 )
 
 

@@ -97,9 +97,8 @@ class World:
             assert volume["name"].startswith(PROJECT), f"volume {name} has a fixed name"
 
     def reset(self) -> None:
-        if COMPOSE_FILE.exists() and ENV_FILE.exists():
-            self.check_isolation()
-            self.compose("down", "--volumes", "--remove-orphans")
+        self.check_isolation()
+        self.compose("down", "--volumes", "--remove-orphans")
 
     def start(self) -> None:
         self.compose("up", "--detach", "--build", "--wait")
@@ -178,8 +177,7 @@ PART = "(" + "|".join(PARTS) + ")"
 
 @step("the app is not running")
 def app_not_running(world: World) -> None:
-    if COMPOSE_FILE.exists() and ENV_FILE.exists():
-        assert not world.compose("ps", "--services").stdout.split()
+    assert not world.compose("ps", "--services").stdout.split()
 
 
 @step("the developer uses the example settings")
