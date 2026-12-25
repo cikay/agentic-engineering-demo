@@ -16,7 +16,10 @@ Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for e
 The tests run in 4 parallel groups, each with its own Compose project and port (18000 to 18003). Use `-n 0` to run them one after another. Do not start the script twice at the same time.
 
 - `acceptance/generator.py`: turns scenarios into test functions. It should rarely change.
-- `acceptance/handlers.py`: one function per step sentence. The comment at the top lists what the app must provide.
+- `acceptance/steps/`: one file per feature, with one function per step sentence. The comment at the top lists what the app must provide.
+- `acceptance/handlers.py`: finds and runs the function for a sentence. It loads every file in `steps/`.
+- `acceptance/world.py`: general tools only (run the app, send requests, run SQL). Do not add feature code here.
+- For normal features, start with `world.shared_app()` in the first step: the app starts once per group, and only the tables are cleared. Use `world.fresh_app()` only for tests that start or stop parts.
 - `acceptance/check.py`: runs first. It stops the run if a spec line is unknown or a step has no handler. Its own tests: `.venv/bin/python -m pytest acceptance`.
 - `acceptance/dae_gherkin.py`: copy of the parser from the engineer plugin 0.52.0. Do not edit it.
 

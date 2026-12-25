@@ -12,6 +12,8 @@ This project is built with **agentic engineering**. AI agents write the code, bu
 4. **Other agents check the work.** Agents that did not write the code review and verify it.
 5. **A human decides about the merge.**
 
+The workflow comes from the open source [engineer](https://github.com/swingerman/engineer) plugin for Claude Code.
+
 The project rules are in `CHARTER.md`. Each feature has its criteria, specs, plan and review notes in `features/`.
 
 ## The app
@@ -30,6 +32,21 @@ You need Docker.
 - API docs: http://localhost:8000/docs
 
 The second command starts everything. The third command updates the database structure. It never runs by itself.
+
+## Change the code
+
+The containers use the code in your folder, so you do not need a new build:
+
+- `app/`: the API restarts by itself when you save a file.
+- Background jobs: run `docker compose restart worker beat`.
+- A new migration: run `docker compose exec api alembic upgrade head`.
+- A new library in `pyproject.toml`: run the start command again. This needs a new build.
+
+## Register a user
+
+    curl -X POST http://localhost:8000/users -H "Content-Type: application/json" -d '{"username": "ayse"}'
+
+The answer has the user ID and the username.
 
 ## Stop
 

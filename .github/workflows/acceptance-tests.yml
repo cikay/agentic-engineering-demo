@@ -1,0 +1,27 @@
+name: Acceptance tests
+
+# Runs when a pull request is opened, and after each push to it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push stops the older run of the same pull request.
+concurrency:
+  group: acceptance-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # The script checks the specs, generates the tests and runs them in Docker.
+      - run: ./run-acceptance-tests.sh
