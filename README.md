@@ -12,6 +12,8 @@ This project is built with **agentic engineering**. AI agents write the code, bu
 4. **Other agents check the work.** Agents that did not write the code review and verify it.
 5. **A human decides about the merge.**
 
+The workflow comes from the open source [engineer](https://github.com/swingerman/engineer) plugin for Claude Code.
+
 The project rules are in `CHARTER.md`. Each feature has its criteria, specs, plan and review notes in `features/`.
 
 ## The app
