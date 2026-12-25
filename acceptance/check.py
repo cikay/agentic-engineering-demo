@@ -62,8 +62,10 @@ def check_steps(ir: dict, spec_path: str) -> list[str]:
                     problems.append(f'"{name}": {error}')
     if not problems:
         code = generate(ir, spec_path)
-        found = (len(re.findall(r"^def test_", code, re.M)),
-                 len(re.findall(r"^    run_step\(", code, re.M)))
+        found = (
+            len(re.findall(r"^def test_", code, re.M)),
+            len(re.findall(r"^    run_step\(", code, re.M)),
+        )
         if found != (tests, calls):
             problems.append(f"expected {tests} tests and {calls} steps, generated {found}")
     return list(dict.fromkeys(problems))

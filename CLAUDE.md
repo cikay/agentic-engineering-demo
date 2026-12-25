@@ -2,6 +2,10 @@
 
 Project rules are in `CHARTER.md`. Features are in `features/NNN-slug/`.
 
+## Unit Tests
+
+Run them in Docker, because the app uses Python 3.13: `docker compose run --rm --build tests`. They need a `.env` file, see `README.md`.
+
 ## Acceptance Tests
 
 Acceptance specs are `spec.md` files (Gherkin) in each feature folder.
@@ -9,6 +13,7 @@ Acceptance specs are `spec.md` files (Gherkin) in each feature folder.
     spec.md -> acceptance/dae_gherkin.py -> .build/spec.json -> acceptance/generator.py -> .build/generated/test_*.py
 
 Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for example `-k worker`.
+To run groups in parallel, give each one its own `ACCEPTANCE_PROJECT` and `ACCEPTANCE_API_PORT`, and call pytest directly on the generated file.
 
 - `acceptance/generator.py`: turns scenarios into test functions. It should rarely change.
 - `acceptance/handlers.py`: one function per step sentence. The comment at the top lists what the app must provide.

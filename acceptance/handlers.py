@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "docker-compose.yml"
 ENV_FILE = ROOT / ".env.example"
-PROJECT = "suspended_messages_acceptance"
+PROJECT = os.environ.get("ACCEPTANCE_PROJECT", "suspended_messages_acceptance")
 PORT = os.environ.get("ACCEPTANCE_API_PORT", "18000")
 
 SERVICES = {"api", "postgres", "redis", "worker", "beat"}
@@ -52,10 +52,22 @@ class World:
         assert COMPOSE_FILE.exists(), "docker-compose.yml does not exist yet"
         assert ENV_FILE.exists(), ".env.example does not exist yet"
         result = subprocess.run(
-            ["docker", "compose", "-p", PROJECT, "-f", str(COMPOSE_FILE),
-             "--env-file", str(ENV_FILE), *args],
-            cwd=ROOT, env={**os.environ, "API_PORT": PORT},
-            capture_output=True, text=True, timeout=600,
+            [
+                "docker",
+                "compose",
+                "-p",
+                PROJECT,
+                "-f",
+                str(COMPOSE_FILE),
+                "--env-file",
+                str(ENV_FILE),
+                *args,
+            ],
+            cwd=ROOT,
+            env={**os.environ, "API_PORT": PORT},
+            capture_output=True,
+            text=True,
+            timeout=600,
         )
         if check:
             assert result.returncode == 0, (
@@ -69,10 +81,11 @@ class World:
         for name, service in config["services"].items():
             assert "container_name" not in service, f"{name} has a fixed container_name"
             for mount in service.get("volumes") or []:
-                assert not (name == "postgres" and mount["type"] == "bind"
-                            and "/var/lib/postgresql" in mount["target"]), (
-                    "PostgreSQL data must be in a named volume, not a host folder"
-                )
+                assert not (
+                    name == "postgres"
+                    and mount["type"] == "bind"
+                    and "/var/lib/postgresql" in mount["target"]
+                ), "PostgreSQL data must be in a named volume, not a host folder"
         for name, volume in (config.get("volumes") or {}).items():
             assert not volume.get("external"), f"volume {name} is external"
             assert volume["name"].startswith(PROJECT), f"volume {name} has a fixed name"
@@ -136,6 +149,7 @@ def step(pattern: str) -> Callable:
     def register(func: Callable) -> Callable:
         STEPS.append((re.compile(pattern), func))
         return func
+
     return register
 
 
@@ -222,8 +236,11 @@ def send_job(world: World) -> None:
 
 @step(r"the test job is shown as finished within (\d+) seconds")
 def job_finished(world: World, seconds: str) -> None:
-    wait_until(lambda: world.finished_jobs(re.escape(world.job_id)) == 1, int(seconds),
-               "the test job did not finish")
+    wait_until(
+        lambda: world.finished_jobs(re.escape(world.job_id)) == 1,
+        int(seconds),
+        "the test job did not finish",
+    )
 
 
 @step(r"the developer waits (\d+) minutes without sending a job")
