@@ -31,6 +31,7 @@ created: 2026-12-25
 ## Behavior
 - `/health` returns 200 when healthy and 503 when not, with `up` or `down` for each part.
 - Each check gives up after about 2 seconds when a part is stopped. A part that is frozen but not stopped can take longer. If Redis is down, the worker is shown as down too.
+- Known limit, accepted by the user on 2026-12-25: if Redis stops during a health check, that request can hang for minutes. The cause is the Celery ping in `app/repositories/worker.py`. A possible fix is a worker heartbeat in Redis.
 - The scheduler sends `test_job` every minute, in UTC. The worker log shows when it finished.
 - Migrations never run at start. The command is `docker compose exec api alembic upgrade head`.
 
