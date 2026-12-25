@@ -20,8 +20,11 @@ What the app must provide:
 import json
 import os
 import subprocess
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +38,15 @@ PORT = os.environ.get("ACCEPTANCE_API_PORT", "18000")
 if GROUP := os.environ.get("PYTEST_XDIST_WORKER"):
     PROJECT = f"{PROJECT}_{GROUP}"
     PORT = str(int(PORT) + int(GROUP.removeprefix("gw")))
+
+
+def wait_until(check: Callable[[], bool], seconds: float, message: str) -> None:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if check():
+            return
+        time.sleep(0.5)
+    raise AssertionError(f"{message} (waited {seconds} seconds)")
 
 
 class World:
@@ -52,12 +64,15 @@ class World:
 
     # The app
 
-    def compose(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    def compose_command(self, *args: str) -> list[str]:
         assert COMPOSE_FILE.exists(), "docker-compose.yml does not exist"
         assert ENV_FILE.exists(), ".env.example does not exist"
         command = ["docker", "compose", "-p", PROJECT, "-f", str(COMPOSE_FILE)]
+        return [*command, "--env-file", str(ENV_FILE), *args]
+
+    def compose(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
         result = subprocess.run(
-            [*command, "--env-file", str(ENV_FILE), *args],
+            self.compose_command(*args),
             cwd=ROOT,
             env={**os.environ, "API_PORT": PORT},
             capture_output=True,
@@ -164,3 +179,42 @@ class World:
         return self.in_postgres(
             f'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "{query}"'
         ).strip()
+
+    @contextmanager
+    def hold_saves(self, table: str) -> Generator[None]:
+        """PostgreSQL holds every new save in the table until the block ends.
+
+        Reading still works. Use it with wait_for_saves() to make many requests
+        continue at the same moment, so that a test has a real race every time.
+        """
+        psql = 'exec psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+        lock = subprocess.Popen(
+            self.compose_command("exec", "-T", "postgres", "sh", "-c", psql),
+            cwd=ROOT,
+            env={**os.environ, "API_PORT": PORT},
+            stdin=subprocess.PIPE,
+            text=True,
+        )
+        assert lock.stdin
+        try:
+            lock.stdin.write(f"BEGIN; LOCK TABLE {table} IN SHARE MODE;\n")
+            lock.stdin.flush()
+            held = f"relation = '{table}'::regclass AND mode = 'ShareLock' AND granted"
+            wait_until(
+                lambda: self.sql(f"SELECT count(*) FROM pg_locks WHERE {held}") == "1",
+                10,
+                f"could not hold the saves in {table}",
+            )
+            yield
+        finally:
+            lock.stdin.close()  # psql ends, and PostgreSQL lets every save continue
+            lock.wait(timeout=10)
+
+    def wait_for_saves(self, table: str, count: int) -> None:
+        """Wait until this many saves are held at the same time."""
+        held = f"relation = '{table}'::regclass AND NOT granted"
+        wait_until(
+            lambda: self.sql(f"SELECT count(*) FROM pg_locks WHERE {held}") == str(count),
+            20,
+            f"{count} saves in {table} did not wait at the same time",
+        )

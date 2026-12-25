@@ -8,7 +8,6 @@ What the app must provide:
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from threading import Barrier
 
 from acceptance.handlers import step
 from acceptance.world import World
@@ -79,14 +78,12 @@ def register_without_username(world: World) -> None:
 @step(r'(\d+) people register as "([^"]*)" at the same time')
 def register_together(world: World, count: str, username: str) -> None:
     people = int(count)
-    barrier = Barrier(people)
-
-    def register_one(_: int) -> Answer:
-        barrier.wait(timeout=10)
-        return register(world, {"username": username})
-
     with ThreadPoolExecutor(people) as pool:
-        world.data(Users).answers = list(pool.map(register_one, range(people)))
+        # Without this, one request can finish before the others arrive.
+        with world.hold_saves("users"):
+            requests = [pool.submit(register, world, {"username": username}) for _ in range(people)]
+            world.wait_for_saves("users", people)
+        world.data(Users).answers = [request.result() for request in requests]
 
 
 @step("the registration is accepted")

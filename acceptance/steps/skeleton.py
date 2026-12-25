@@ -10,11 +10,10 @@ What the app must provide:
 import re
 import subprocess
 import time
-from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from acceptance.handlers import step
-from acceptance.world import ENV_FILE, World
+from acceptance.world import ENV_FILE, World, wait_until
 
 SERVICES = {"api", "postgres", "redis", "worker", "beat"}
 # Name in the spec -> (Compose service, key in the health check)
@@ -54,15 +53,6 @@ def read_schema(world: World) -> str:
 def finished_jobs(world: World, job_id: str = r"[^\]]+") -> int:
     logs = world.compose("logs", "--no-color", "worker").stdout
     return len(re.findall(rf"Task test_job\[{job_id}\] succeeded", logs))
-
-
-def wait_until(check: Callable[[], bool], seconds: float, message: str) -> None:
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
-        if check():
-            return
-        time.sleep(0.5)
-    raise AssertionError(f"{message} (waited {seconds} seconds)")
 
 
 @step("the app is not running")
