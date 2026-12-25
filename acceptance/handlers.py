@@ -30,6 +30,12 @@ ENV_FILE = ROOT / ".env.example"
 PROJECT = os.environ.get("ACCEPTANCE_PROJECT", "suspended_messages_acceptance")
 PORT = os.environ.get("ACCEPTANCE_API_PORT", "18000")
 
+# In a parallel run, pytest-xdist names its groups gw0, gw1, ...
+# Each group gets its own Compose project and port.
+if GROUP := os.environ.get("PYTEST_XDIST_WORKER"):
+    PROJECT = f"{PROJECT}_{GROUP}"
+    PORT = str(int(PORT) + int(GROUP.removeprefix("gw")))
+
 SERVICES = {"api", "postgres", "redis", "worker", "beat"}
 # Name in the spec -> (Compose service, key in the health check)
 PARTS = {

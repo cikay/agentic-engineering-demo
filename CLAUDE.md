@@ -13,7 +13,7 @@ Acceptance specs are `spec.md` files (Gherkin) in each feature folder.
     spec.md -> acceptance/dae_gherkin.py -> .build/spec.json -> acceptance/generator.py -> .build/generated/test_*.py
 
 Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for example `-k worker`.
-To run groups in parallel, give each one its own `ACCEPTANCE_PROJECT` and `ACCEPTANCE_API_PORT`, and call pytest directly on the generated file.
+The tests run in 4 parallel groups, each with its own Compose project and port (18000 to 18003). Use `-n 0` to run them one after another. Do not start the script twice at the same time.
 
 - `acceptance/generator.py`: turns scenarios into test functions. It should rarely change.
 - `acceptance/handlers.py`: one function per step sentence. The comment at the top lists what the app must provide.
