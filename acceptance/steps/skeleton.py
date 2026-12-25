@@ -121,7 +121,7 @@ def health_part(world: World, part: str, state: str) -> None:
 
 @step(f"{PART} stops")
 def stop_part(world: World, part: str) -> None:
-    world.compose("stop", PARTS[part][0])
+    world.stop(PARTS[part][0])
 
 
 @step("the developer sends a test job")

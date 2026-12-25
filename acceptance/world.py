@@ -76,6 +76,10 @@ class World:
     def start(self) -> None:
         self.compose("up", "--detach", "--build", "--wait")
 
+    def stop(self, service: str) -> None:
+        World.shared_app_is_running = False  # the next test starts a new one
+        self.compose("stop", service)
+
     def restart(self) -> None:
         World.shared_app_is_running = False  # the next test starts a new one
         self.compose("down")
@@ -106,7 +110,10 @@ class World:
         self.remove_app()
 
     def shared_app(self) -> None:
-        """Make sure that the app runs with the newest tables and no data."""
+        """Make sure that the app runs with the newest tables and no data in PostgreSQL.
+
+        Redis is not cleared, because no feature saves data there yet.
+        """
         if not World.shared_app_is_running:
             self.remove_app()
             self.start()
@@ -139,7 +146,13 @@ class World:
             with urllib.request.urlopen(request, timeout=60) as response:
                 return response.status, json.load(response)
         except urllib.error.HTTPError as error:
-            return error.code, json.load(error)
+            answer = error.read().decode()
+            try:
+                return error.code, json.loads(answer)
+            except json.JSONDecodeError:
+                raise AssertionError(
+                    f"{method} {path} answered {error.code} without JSON: {answer}"
+                ) from error
 
     def alembic(self, *args: str) -> subprocess.CompletedProcess:
         return self.compose("exec", "-T", "api", "alembic", *args, check=False)
