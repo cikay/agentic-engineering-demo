@@ -2,7 +2,7 @@
 slug: register-user
 title: Register a user
 outcome: A new user can register with a unique username and gets a user ID to use in later requests.
-status: ready
+status: done
 autonomy_level: low
 assignee: local
 area: users
