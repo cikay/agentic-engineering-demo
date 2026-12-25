@@ -30,3 +30,15 @@ Your data stays. To delete the data too, add `--volumes`.
 
     docker compose run --rm --build tests     # unit tests
     ./run-acceptance-tests.sh                 # acceptance tests, uses its own containers
+
+## How this project is built
+
+This project is built with **agentic engineering**. AI agents write the code, but they don't work alone: a human makes the decisions, and a pipeline checks the result.
+
+1. **A human decides.** The scope, the acceptance criteria, the specs and the architecture are approved by a human before any app code is written.
+2. **Specs become tests.** Each acceptance criterion is written as Gherkin scenarios. A generator turns them into tests without AI, so the same spec always gives the same tests.
+3. **The tests use the real app.** They start it with Docker Compose and check what it really does.
+4. **Other agents check the work.** Agents that did not write the code review and verify it.
+5. **A human decides about the merge.**
+
+The project rules are in `CHARTER.md`. Each feature has its criteria, specs, plan and review notes in `features/`.
