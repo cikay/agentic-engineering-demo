@@ -32,8 +32,8 @@ created: 2026-12-25
 - If PostgreSQL is down, the request fails with status 500. There is no retry.
 
 ## Order of work
-1. Unit tests, then the code.
-2. All checks: unit tests, acceptance tests, `ruff` and the layer check.
+1. The code. The acceptance tests exist already and fail at first.
+2. All checks: acceptance tests, `ruff` and the layer check.
 3. Review and verification by an independent agent.
 
 ## Not in this plan
@@ -41,7 +41,7 @@ created: 2026-12-25
 
 ## Test strategy
 - Acceptance tests run against the real app in Docker Compose.
-- Unit tests use a real PostgreSQL, in a separate database with a name that ends in `_test`. They never clear the developer's data.
+- There are no unit tests for this feature. The user decided this on 2026-12-25.
 
 ## Charter check
 - All charter rules are followed. No amendments are needed.

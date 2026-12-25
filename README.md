@@ -33,6 +33,12 @@ You need Docker.
 
 The second command starts everything. The third command updates the database structure. It never runs by itself.
 
+## Register a user
+
+    curl -X POST http://localhost:8000/users -H "Content-Type: application/json" -d '{"username": "ayse"}'
+
+The answer has the user ID and the username.
+
 ## Stop
 
     docker compose down

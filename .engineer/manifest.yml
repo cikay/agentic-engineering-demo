@@ -35,7 +35,6 @@ architecture:
 
 quality_thresholds:
   crap_max: 30
-  coverage_min: 80
   mutation_score_min: 70
 
 mutation:

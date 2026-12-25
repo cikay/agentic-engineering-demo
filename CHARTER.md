@@ -8,7 +8,7 @@ A backend demo based on the "suspended coffee" idea. Some users donate. Other us
 
 - We use DAE with acceptance tests first: requirements, then specs, then code.
 - Every feature has its own folder in `features/`.
-- Code is not finished until its acceptance tests and unit tests pass.
+- Code is not finished until its acceptance tests pass.
 
 ## 2. Architecture
 
@@ -84,7 +84,7 @@ In scope:
 ## 6. Quality stance
 
 - Acceptance tests cover every requirement.
-- Unit test line coverage is at least 80%.
+- New features have acceptance tests only. Do not add unit tests.
 - Tests for quota and donations run against real PostgreSQL, not SQLite or mocks.
 - The "two requests at the same time" case must have a test.
 
