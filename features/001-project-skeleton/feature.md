@@ -2,7 +2,7 @@
 slug: project-skeleton
 title: Project skeleton with FastAPI, PostgreSQL, Redis and Celery in Docker Compose
 outcome: A developer can start the whole app with one Docker Compose command and see that the API, PostgreSQL, Redis and Celery work.
-status: ready
+status: done
 autonomy_level: low
 assignee: local
 area: platform
