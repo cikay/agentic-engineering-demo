@@ -8,6 +8,10 @@ x-app: &app
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
     POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env}
     REDIS_URL: redis://redis:6379/0
+  # Use the code from your folder, so a change does not need a new build.
+  volumes:
+    - ./app:/srv/app:ro
+    - ./migrations:/srv/migrations:ro
   depends_on: &needs
     postgres:
       condition: service_healthy
@@ -20,6 +24,8 @@ services:
     build:
       context: .
       target: app
+    # --reload restarts the API when a file in app/ changes.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     healthcheck:

@@ -33,6 +33,15 @@ You need Docker.
 
 The second command starts everything. The third command updates the database structure. It never runs by itself.
 
+## Change the code
+
+The containers use the code in your folder, so you do not need a new build:
+
+- `app/`: the API restarts by itself when you save a file.
+- Background jobs: run `docker compose restart worker beat`.
+- A new migration: run `docker compose exec api alembic upgrade head`.
+- A new library in `pyproject.toml`: run the start command again. This needs a new build.
+
 ## Register a user
 
     curl -X POST http://localhost:8000/users -H "Content-Type: application/json" -d '{"username": "ayse"}'
