@@ -25,7 +25,7 @@ When a username is already taken, the registration is refused with the error `th
 Priority: high
 Type: error
 
-A username has 3 to 30 characters. Allowed are the lowercase letters a to z, digits and the underscore. Uppercase letters are not allowed. Any other username, or a missing one, is refused with an error that explains the rule. No user is registered.
+A username has 3 to 30 characters and starts with a letter. Allowed are the lowercase letters a to z, digits and the underscore. Uppercase letters are not allowed. Any other username, or a missing one, is refused with an error that explains the rule. No user is registered.
 
 ## AC-4: Two people register the same username at the same time
 
