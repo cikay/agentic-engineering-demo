@@ -38,8 +38,8 @@ quality_thresholds:
   coverage_min: 80
   mutation_score_min: 70
 
-# mutation.tool is not set yet. Run dae_mutool.py record after pyproject.toml exists.
 mutation:
+  tool: mutmut
   scope: changed_functions
   cadence: on_demand
 
@@ -66,4 +66,12 @@ agentic_summary:
   storage: handoffs/
   format: markdown
 
-# verify_app and infra are not set yet. Add them when the app can run.
+verify_app: verify-suspended-messages
+
+# There is no infra section: Docker Compose starts PostgreSQL and Redis with the app.
+infra_quirks:
+  runtime_pins:
+    python: "3.13"
+  framework_constraints:
+    - "Run unit tests in Docker: docker compose run --rm --build tests"
+    - "The acceptance tests use ports 18000 to 18003, the verify skill uses 18020"
