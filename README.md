@@ -1,4 +1,6 @@
-# Suspended Messages
+# Agentic Engineering Demo
+
+A small backend app, "Suspended Messages", built to show how a human and AI agents can work together.
 
 ## How this project is built
 
@@ -14,7 +16,7 @@ The project rules are in `CHARTER.md`. Each feature has its criteria, specs, pla
 
 ## The app
 
-A backend demo based on the "suspended coffee" idea. Some users donate, and other users get message quota from those donations.
+"Suspended Messages" is a backend demo based on the "suspended coffee" idea. Some users donate, and other users get message quota from those donations.
 
 You need Docker.
 
