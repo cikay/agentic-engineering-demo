@@ -1,0 +1,30 @@
+# Suspended Messages
+
+Project rules are in `CHARTER.md`. Features are in `features/NNN-slug/`.
+
+## Unit Tests
+
+Run them in Docker, because the app uses Python 3.13: `docker compose run --rm --build tests`. They need a `.env` file, see `README.md`.
+
+## Acceptance Tests
+
+Acceptance specs are `spec.md` files (Gherkin) in each feature folder.
+
+    spec.md -> acceptance/dae_gherkin.py -> .build/spec.json -> acceptance/generator.py -> .build/generated/test_*.py
+
+Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for example `-k worker`.
+The tests run in 4 parallel groups, each with its own Compose project and port (18000 to 18003). Use `-n 0` to run them one after another. Do not start the script twice at the same time.
+
+- `acceptance/generator.py`: turns scenarios into test functions. It should rarely change.
+- `acceptance/handlers.py`: one function per step sentence. The comment at the top lists what the app must provide.
+- `acceptance/check.py`: runs first. It stops the run if a spec line is unknown or a step has no handler. Its own tests: `.venv/bin/python -m pytest acceptance`.
+- `acceptance/dae_gherkin.py`: copy of the parser from the engineer plugin 0.52.0. Do not edit it.
+
+### Rules
+
+- Never change a `spec.md` without explicit permission from the user.
+- Never edit generated tests. Run the pipeline again instead.
+- `.build/` is not committed.
+- On a failure, report the `spec.md` and the scenario name.
+- Before a push, ask the user whether to run the full acceptance tests.
+- Use only `Given`, `When`, `Then` and `And` for steps. After the first scenario, do not write normal text in a `spec.md`. The check reports both.

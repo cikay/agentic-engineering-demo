@@ -1,4 +1,5 @@
 .build/
+evidence/
 .env
 .venv/
 __pycache__/
@@ -6,19 +7,3 @@ __pycache__/
 .ruff_cache/
 .coverage
 .claude/settings.local.json
-features/**/evidence/**/*.[pP][nN][gG]
-features/**/evidence/**/*.[jJ][pP][gG]
-features/**/evidence/**/*.[jJ][pP][eE][gG]
-features/**/evidence/**/*.[gG][iI][fF]
-features/**/evidence/**/*.[wW][eE][bB][pP]
-features/**/evidence/**/*.[mM][pP]4
-features/**/evidence/**/*.[wW][eE][bB][mM]
-features/**/evidence/**/*.[mM][oO][vV]
-.engineer/**/evidence/**/*.[pP][nN][gG]
-.engineer/**/evidence/**/*.[jJ][pP][gG]
-.engineer/**/evidence/**/*.[jJ][pP][eE][gG]
-.engineer/**/evidence/**/*.[gG][iI][fF]
-.engineer/**/evidence/**/*.[wW][eE][bB][pP]
-.engineer/**/evidence/**/*.[mM][pP]4
-.engineer/**/evidence/**/*.[wW][eE][bB][mM]
-.engineer/**/evidence/**/*.[mM][oO][vV]

@@ -4,7 +4,7 @@
 > DAE-managed strategic feature list. Edit items freely; DAE reads and writes this block.
 
 ## now
-- [ ] **Project skeleton with FastAPI, PostgreSQL and Redis in Docker Compose** `id:project-skeleton` priority:1 status:planned area:platform → feature:—
+- [x] **Project skeleton with FastAPI, PostgreSQL, Redis and Celery in Docker Compose** `id:project-skeleton` priority:1 status:shipped area:platform → feature:001-project-skeleton
       Includes a health check endpoint
 - [ ] **Register a user** `id:register-user` priority:2 status:planned area:users → feature:—
 - [ ] **Donate fake money to the pool** `id:donate-to-pool` priority:3 status:planned area:donations → feature:—

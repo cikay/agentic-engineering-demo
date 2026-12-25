@@ -19,24 +19,27 @@ architecture:
   layers:
     - name: api
       paths: ["app/api/**"]
-      may_not_import: [repositories]
+      may_not_import: [repositories, tasks]
+    - name: tasks
+      paths: ["app/tasks/**"]
+      may_not_import: [api, repositories]
     - name: services
       paths: ["app/services/**"]
-      may_not_import: [api]
+      may_not_import: [api, tasks]
     - name: repositories
       paths: ["app/repositories/**"]
-      may_not_import: [api, services]
+      may_not_import: [api, tasks, services]
     - name: domain
       paths: ["app/domain/**"]
-      may_not_import: [api, services, repositories]
+      may_not_import: [api, tasks, services, repositories]
 
 quality_thresholds:
   crap_max: 30
   coverage_min: 80
   mutation_score_min: 70
 
-# mutation.tool is not set yet. Run dae_mutool.py record after pyproject.toml exists.
 mutation:
+  tool: mutmut
   scope: changed_functions
   cadence: on_demand
 
@@ -63,4 +66,12 @@ agentic_summary:
   storage: handoffs/
   format: markdown
 
-# verify_app and infra are not set yet. Add them when the app can run.
+verify_app: verify-suspended-messages
+
+# There is no infra section: Docker Compose starts PostgreSQL and Redis with the app.
+infra_quirks:
+  runtime_pins:
+    python: "3.13"
+  framework_constraints:
+    - "Run unit tests in Docker: docker compose run --rm --build tests"
+    - "The acceptance tests use ports 18000 to 18003, the verify skill uses 18020"

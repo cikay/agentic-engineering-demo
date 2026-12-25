@@ -12,13 +12,14 @@ A backend demo based on the "suspended coffee" idea. Some users donate. Other us
 
 ## 2. Architecture
 
-Stack: Python, FastAPI, SQLAlchemy, PostgreSQL, Redis, Docker Compose.
+Stack: Python, FastAPI, SQLAlchemy, PostgreSQL, Redis, Celery, Docker Compose.
 
-The code has four layers. Each layer may use only the layers listed for it.
+The code has five layers. Each layer may use only the layers listed for it.
 
 | Layer | Folder | Job | May use |
 |---|---|---|---|
 | API | `app/api/` | HTTP routes, input checks, error responses | services, domain |
+| Tasks | `app/tasks/` | Celery background and scheduled jobs | services, domain |
 | Services | `app/services/` | Use cases: donate, get quota, send message | repositories, domain |
 | Repositories | `app/repositories/` | PostgreSQL and Redis access | domain |
 | Domain | `app/domain/` | Business rules and errors | nothing |
@@ -28,8 +29,9 @@ The code has four layers. Each layer may use only the layers listed for it.
 Data rules:
 
 - PostgreSQL is the source of truth for donations, quota, and messages.
-- Redis is only a cache, for example for the current pool amount. If Redis loses its data, no quota is lost.
-- Checking quota and reducing it happen in one database transaction. Two requests at the same time must never use the same quota.
+- Redis is a cache, for example for the current pool amount, and the message broker for Celery. If Redis loses its data, waiting jobs can be lost, but no donation, quota or message data is lost.
+- Celery Beat starts the scheduled jobs, for example the daily quota calculation. It uses UTC.
+- Counting today's messages, checking the quota, saving the new message, and taking 0.2 from the pool happen in one database transaction. Two requests at the same time must never pass the check for the same last message.
 - Quota and the shared pool can never go below zero.
 
 ## 3. Conventions
@@ -48,7 +50,7 @@ In scope:
 - A new user registers.
 - A user donates fake money. The donation goes into a shared pool.
 - All users get a daily message quota from the pool (see "Quota rule").
-- A user with quota sends a message. The reply is always `your message is received`, and the quota goes down.
+- A user with quota sends a message. The reply is always `your message is received`. The message counts toward today's messages, and the pool goes down by 0.2.
 - A user without quota gets the error `you hit your limit`.
 
 ### Quota rule
