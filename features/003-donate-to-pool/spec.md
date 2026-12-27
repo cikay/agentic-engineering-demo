@@ -72,6 +72,14 @@ Scenario: A missing amount is refused
   And the list is empty
   And the pool amount is 0.00
 
+@AC-3
+Scenario: An amount that is not sent as text is refused
+  Given "ayse" is registered
+  When "ayse" donates 50 as a number, not as text
+  Then the donation is refused with "an amount is more than 0 and at most 1,000,000, with at most 2 decimal places"
+  And the list is empty
+  And the pool amount is 0.00
+
 @AC-4
 Scenario: An unknown user cannot donate
   Given "ayse" is registered
@@ -84,6 +92,14 @@ Scenario: An unknown user cannot donate
 Scenario: A donation without a user ID is refused
   Given "ayse" is registered
   When someone donates 50 without a user ID
+  Then the donation is refused with "this user does not exist"
+  And the list is empty
+  And the pool amount is 0.00
+
+@AC-4
+Scenario: A user ID in the wrong format is refused
+  Given "ayse" is registered
+  When someone donates 50 with the user ID "abc"
   Then the donation is refused with "this user does not exist"
   And the list is empty
   And the pool amount is 0.00
