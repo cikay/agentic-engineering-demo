@@ -78,4 +78,5 @@ Limits of the first step:
 - For the same reason, a scenario with one good `Then` and one empty `Then` looks correct.
 - Every error counts as a failure, not only a failed `assert`. Examples are a mistake in the test code, or a Docker problem after the start check.
 - A scenario with only new wording, or for something that already works, passes on `main`. The step then fails, and there is no exception for this yet.
+- It compares only the scenarios in `spec.md`, not the test functions in `acceptance/steps/`. If only a test function changes, its scenario does not run on `main`. A person must check that change in the review.
 - It shows that a test fails without the new code. It does not show that the test finds every mistake in the new code.
