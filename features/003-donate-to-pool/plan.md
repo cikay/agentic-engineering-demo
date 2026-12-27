@@ -7,7 +7,7 @@ created: 2026-12-27
 
 # Architecture plan: donate fake money to the pool
 
-**Goal:** a registered user donates, and everyone can see the pool amount and the newest donations. All 24 new acceptance tests pass.
+**Goal:** a registered user donates, and everyone can see the pool amount and the newest donations. All 26 new acceptance tests pass.
 
 ## Requests and answers
 
@@ -17,12 +17,13 @@ The body of `POST /donations` is `{"user_id": "<uuid>", "amount": "50"}`.
 |---|---|---|---|
 | `POST /donations` | Accepted | 201 | `{"id": "<uuid>", "amount": "50.00"}` |
 | `POST /donations` | Amount not allowed or missing | 422 | `{"detail": "an amount is more than 0 and at most 1,000,000, with at most 2 decimal places"}` |
+| `POST /donations` | Amount is not text, for example `50` | 422 | `{"detail": "an amount must be text"}` |
 | `POST /donations` | User ID unknown or missing | 404 | `{"detail": "this user does not exist"}` |
 | `GET /pool` | Always | 200 | `{"amount": "50.00"}` |
 | `GET /donations` | Always | 200 | `[{"id", "username", "amount", "created_at"}]`, the 50 newest first |
 
 - If the amount and the user ID are both wrong, the answer is the amount error.
-- Amounts are always text (`"50"`), in requests and in answers, so that no program changes `50.10` to an inexact number. A number (`50`) in a request gets the amount error.
+- Amounts are always text (`"50"`), in requests and in answers, so that no program changes `50.10` to an inexact number. A number (`50`) in a request is refused.
 
 ## Tables
 

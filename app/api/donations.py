@@ -1,12 +1,12 @@
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, BeforeValidator, PlainSerializer
+from pydantic import BaseModel, BeforeValidator, PlainSerializer, WithJsonSchema
 
-from app.api.shared import ErrorResponse, text_or_empty
+from app.api.shared import ErrorResponse
 from app.domain.donations import AmountNotAllowed, UserNotFound
 from app.services import donations
 
@@ -26,10 +26,10 @@ Amount = Annotated[Decimal, PlainSerializer(lambda amount: f"{amount:.2f}", retu
 
 class DonateRequest(BaseModel):
     # A user ID that is missing or not a UUID becomes None, and the service answers that the
-    # user does not exist. An amount must be text, for example "50". A missing amount, or one
-    # that is not text, becomes "", and the amount rule refuses it.
+    # user does not exist. A missing amount becomes "", and the amount rule refuses it.
     user_id: Annotated[UUID | None, BeforeValidator(uuid_or_none)] = None
-    amount: Annotated[str, BeforeValidator(text_or_empty)] = ""
+    # Any type gets in here, so that donate() can give its own error. The API docs show text.
+    amount: Annotated[Any, WithJsonSchema({"type": "string"})] = ""
 
 
 class DonateResponse(BaseModel):
@@ -54,6 +54,8 @@ class PoolResponse(BaseModel):
     responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
 )
 def donate(request: DonateRequest) -> DonateResponse:
+    if not isinstance(request.amount, str):
+        raise HTTPException(422, "an amount must be text")
     try:
         donation = donations.donate(request.user_id, request.amount)
     except UserNotFound as error:
