@@ -2,6 +2,15 @@
 
 Project rules are in `CHARTER.md`. Features are in `features/NNN-slug/`.
 
+## Workflow
+
+Follow the engineer workflow one step at a time: feature and criteria, specs, test functions, plan, code, review, verification.
+
+- Each step has its own review and its own commit. Never put two steps into one approval.
+- Do not start the next step before the user approves the current one. After the approval, start it without asking.
+- Do not add steps that are not in the workflow. If one seems useful, ask first.
+- Never commit or push without a yes from the user for that commit or push.
+
 ## Unit Tests
 
 Run them in Docker, because the app uses Python 3.13: `docker compose run --rm --build tests`. They need a `.env` file, see `README.md`.
