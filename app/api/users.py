@@ -4,14 +4,11 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, BeforeValidator
 
+from app.api.shared import ErrorResponse, text_or_empty
 from app.domain.users import UsernameNotAllowed, UsernameTaken
 from app.services.users import register_user
 
 router = APIRouter()
-
-
-def text_or_empty(value: object) -> str:
-    return value if isinstance(value, str) else ""
 
 
 class RegisterRequest(BaseModel):
@@ -23,10 +20,6 @@ class RegisterRequest(BaseModel):
 class UserResponse(BaseModel):
     id: UUID
     username: str
-
-
-class ErrorResponse(BaseModel):
-    detail: str
 
 
 @router.post(

@@ -22,7 +22,7 @@ The body of `POST /donations` is `{"user_id": "<uuid>", "amount": "50"}`.
 | `GET /donations` | Always | 200 | `[{"id", "username", "amount", "created_at"}]`, the 50 newest first |
 
 - If the amount and the user ID are both wrong, the answer is the amount error.
-- The amount in a request can be text (`"50"`) or a number (`50`). In answers it is always text, so that no program changes `50.10` to an inexact number.
+- Amounts are always text (`"50"`), in requests and in answers, so that no program changes `50.10` to an inexact number. A number (`50`) in a request gets the amount error.
 
 ## Tables
 

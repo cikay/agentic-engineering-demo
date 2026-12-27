@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, BeforeValidator, PlainSerializer
 
+from app.api.shared import ErrorResponse, text_or_empty
 from app.domain.donations import AmountNotAllowed, UserNotFound
 from app.services import donations
 
@@ -25,9 +26,10 @@ Amount = Annotated[Decimal, PlainSerializer(lambda amount: f"{amount:.2f}", retu
 
 class DonateRequest(BaseModel):
     # A user ID that is missing or not a UUID becomes None, and the service answers that the
-    # user does not exist. An amount can be text or a number. The amount rule checks it.
+    # user does not exist. An amount must be text, for example "50". A missing amount, or one
+    # that is not text, becomes "", and the amount rule refuses it.
     user_id: Annotated[UUID | None, BeforeValidator(uuid_or_none)] = None
-    amount: Annotated[str, BeforeValidator(str)] = ""
+    amount: Annotated[str, BeforeValidator(text_or_empty)] = ""
 
 
 class DonateResponse(BaseModel):
@@ -44,10 +46,6 @@ class DonationResponse(BaseModel):
 
 class PoolResponse(BaseModel):
     amount: Amount
-
-
-class ErrorResponse(BaseModel):
-    detail: str
 
 
 @router.post(
