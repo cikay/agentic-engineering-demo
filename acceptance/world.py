@@ -26,6 +26,7 @@ import urllib.request
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "docker-compose.yml"
@@ -149,7 +150,7 @@ class World:
 
     # Requests and the database
 
-    def request(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+    def request(self, method: str, path: str, body: dict | None = None) -> tuple[int, Any]:
         """Send a request to the API. Returns the HTTP status and the JSON answer."""
         request = urllib.request.Request(
             f"http://localhost:{PORT}{path}",
