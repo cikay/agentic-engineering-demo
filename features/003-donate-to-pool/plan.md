@@ -44,7 +44,7 @@ The body of `POST /donations` is `{"user_id": "<uuid>", "amount": "50"}`.
 - **One transaction for each donation:** save the donation, then add the amount to the pool. If one part fails, nothing is saved.
 - **PostgreSQL adds the amount:** `UPDATE pool SET amount = amount + 50`. If Python read the pool, added 50 and saved it, donations at the same time would be lost.
 - **The pool has its own row.** It could also be the sum of all donations, but later each message takes 0.2 from it, and one row can be locked and checked.
-- **The first donation creates the pool row.** Before that, the pool is 0.
+- **The migration creates the pool row** with the amount 0. A donation only adds to it.
 - **Decimal, not float,** for all amounts.
 - **No Redis cache now.** The pool is one row, so reading it from PostgreSQL is fast. The charter allows a cache but does not require one.
 

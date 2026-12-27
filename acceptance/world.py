@@ -138,10 +138,12 @@ class World:
             World.shared_app_is_running = True
         tables = self.sql(
             "SELECT string_agg(quote_ident(tablename), ',') FROM pg_tables "
-            "WHERE schemaname = 'public' AND tablename <> 'alembic_version'"
+            "WHERE schemaname = 'public' AND tablename NOT IN ('alembic_version', 'pool')"
         )
         if tables:
             self.sql(f"TRUNCATE {tables}")
+        # The migration creates the only row of this table, so it must stay.
+        self.sql("UPDATE pool SET amount = 0")
 
     def finish(self) -> None:
         """Clean up after a test. The shared app keeps running for the next test."""

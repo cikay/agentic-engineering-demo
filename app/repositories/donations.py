@@ -2,15 +2,12 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, func, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, func, insert, select, update
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.domain.donations import Donation
 from app.repositories import database
 from app.repositories.users import UserRow
-
-POOL_ID = 1
 
 
 class DonationRow(database.Base):
@@ -25,7 +22,7 @@ class DonationRow(database.Base):
 
 
 class PoolRow(database.Base):
-    """The pool is one row. The first donation creates it."""
+    """The pool is one row. The migration creates it with the amount 0."""
 
     __tablename__ = "pool"
     __table_args__ = (
@@ -47,13 +44,7 @@ def add(user_id: UUID, amount: Decimal) -> Donation | None:
         .returning(DonationRow.created_at)
     )
     # PostgreSQL adds the amount, so donations at the same moment are not lost.
-    add_to_pool = (
-        insert(PoolRow)
-        .values(id=POOL_ID, amount=amount)
-        .on_conflict_do_update(
-            index_elements=[PoolRow.id], set_={"amount": PoolRow.amount + amount}
-        )
-    )
+    add_to_pool = update(PoolRow).values(amount=PoolRow.amount + amount)
     # One transaction: if one part fails, nothing is saved.
     with database.engine.begin() as connection:
         username = connection.scalar(find_username)
@@ -77,5 +68,4 @@ def newest(limit: int) -> list[Donation]:
 
 def pool_amount() -> Decimal:
     with database.engine.connect() as connection:
-        amount = connection.scalar(select(PoolRow.amount))
-    return Decimal(0) if amount is None else amount
+        return connection.execute(select(PoolRow.amount)).scalar_one()

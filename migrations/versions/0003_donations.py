@@ -21,13 +21,14 @@ def upgrade() -> None:
         ),
     )
     op.create_index("ix_donations_created_at", "donations", ["created_at"])
-    op.create_table(
+    pool = op.create_table(
         "pool",
         sa.Column("id", sa.Integer(), primary_key=True, autoincrement=False),
         sa.Column("amount", sa.Numeric(18, 2), nullable=False),
         sa.CheckConstraint("id = 1", name="pool_has_one_row"),
         sa.CheckConstraint("amount >= 0", name="pool_is_not_negative"),
     )
+    op.bulk_insert(pool, [{"id": 1, "amount": 0}])
 
 
 def downgrade() -> None:
