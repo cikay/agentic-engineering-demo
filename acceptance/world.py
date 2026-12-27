@@ -130,20 +130,15 @@ class World:
 
         Redis is not cleared, because no feature saves data there yet.
         """
-        if not World.shared_app_is_running:
+        if World.shared_app_is_running:
+            result = self.alembic("downgrade", "base")
+            assert result.returncode == 0, result.stderr
+        else:
             self.remove_app()
             self.start()
-            result = self.alembic("upgrade", "head")
-            assert result.returncode == 0, result.stderr
-            World.shared_app_is_running = True
-        tables = self.sql(
-            "SELECT string_agg(quote_ident(tablename), ',') FROM pg_tables "
-            "WHERE schemaname = 'public' AND tablename NOT IN ('alembic_version', 'pool')"
-        )
-        if tables:
-            self.sql(f"TRUNCATE {tables}")
-        # The migration creates the only row of this table, so it must stay.
-        self.sql("UPDATE pool SET amount = 0")
+        result = self.alembic("upgrade", "head")
+        assert result.returncode == 0, result.stderr
+        World.shared_app_is_running = True
 
     def finish(self) -> None:
         """Clean up after a test. The shared app keeps running for the next test."""
