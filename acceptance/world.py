@@ -7,7 +7,7 @@ developer's own containers or data.
 
 There are two ways to get a running app:
 - fresh_app(): remove everything first. For tests about starting and stopping.
-- shared_app(): start the app once, and only clear the tables between tests.
+- shared_app(): start the app once, and create the tables again for each test.
   This is much faster. Use it for normal features.
 
 What the app must provide:

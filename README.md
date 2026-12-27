@@ -48,6 +48,14 @@ The containers use the code in your folder, so you do not need a new build:
 
 The answer has the user ID and the username.
 
+## Donate to the pool
+
+Use the `id` from the answer above as the `user_id`. The amount is text.
+
+    curl -X POST http://localhost:8000/donations -H "Content-Type: application/json" -d '{"user_id": "<id>", "amount": "50"}'
+    curl http://localhost:8000/pool
+    curl http://localhost:8000/donations
+
 ## Stop
 
     docker compose down

@@ -2,7 +2,7 @@
 slug: donate-to-pool
 title: Donate fake money to the pool
 outcome: A registered user can donate fake money to the shared pool, and everyone can see the pool amount and the donations.
-status: ready
+status: done
 autonomy_level: low
 assignee: local
 area: donations
