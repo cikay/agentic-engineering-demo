@@ -2,8 +2,8 @@
 
 What the app must provide:
 - POST /donations with {"user_id": "...", "amount": "50"}: 201 with {"id", "amount"}, or an
-  error with {"detail": "<message>"}: 422 for an amount that is not allowed, 404 for a user ID
-  that is unknown or missing
+  error with {"detail": "<message>"}: 422 for an amount that is not allowed or not text, 404 for
+  a user ID that is unknown or missing
 - GET /pool: 200 with {"amount"}
 - GET /donations: 200 with a list of {"id", "username", "amount", "created_at"}, newest first
 - amounts in answers are text with 2 decimal places, for example "50.00"
@@ -26,6 +26,7 @@ Answer = tuple[int, Any]  # HTTP status and JSON
 # Error message -> HTTP status
 REFUSED = {
     "an amount is more than 0 and at most 1,000,000, with at most 2 decimal places": 422,
+    "an amount must be text": 422,
     "this user does not exist": 404,
 }
 
@@ -91,10 +92,21 @@ def donates_without_amount(world: World, username: str) -> None:
     world.data(Donations).answers.append(donate(world, body))
 
 
+@step(r'"([^"]*)" donates (\d+) as a number, not as text')
+def donates_number(world: World, username: str, amount: str) -> None:
+    body = {"user_id": world.data(Users).ids[username], "amount": int(amount)}
+    world.data(Donations).answers.append(donate(world, body))
+
+
 @step(r"someone donates (\S+) with a user ID that is not registered")
 def unknown_user_donates(world: World, amount: str) -> None:
     body = {"user_id": str(uuid4()), "amount": amount}
     world.data(Donations).answers.append(donate(world, body))
+
+
+@step(r'someone donates (\S+) with the user ID "([^"]*)"')
+def donates_with_user_id(world: World, amount: str, user_id: str) -> None:
+    world.data(Donations).answers.append(donate(world, {"user_id": user_id, "amount": amount}))
 
 
 @step(r"someone donates (\S+) without a user ID")
