@@ -76,7 +76,7 @@ Scenario: A missing amount is refused
 Scenario: An amount that is not sent as text is refused
   Given "ayse" is registered
   When "ayse" donates 50 as a number, not as text
-  Then the donation is refused with "an amount is more than 0 and at most 1,000,000, with at most 2 decimal places"
+  Then the donation is refused with "an amount must be text"
   And the list is empty
   And the pool amount is 0.00
 

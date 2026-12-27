@@ -25,7 +25,7 @@ The same user can donate again, also with the same amount. Each donation is save
 Priority: high
 Type: error
 
-An amount is more than 0 and at most 1,000,000, with at most 2 decimal places. So 0.01, 5, 5.5 and 1,000,000 are allowed. Any other amount, a missing one, or one that is not a number is refused with an error that explains the rule. No donation is saved and the pool stays unchanged.
+An amount is more than 0 and at most 1,000,000, with at most 2 decimal places. So 0.01, 5, 5.5 and 1,000,000 are allowed. Any other amount, a missing one, or one that is not a number is refused with an error that explains the rule. An amount that is not sent as text is refused with the error `an amount must be text`. No donation is saved and the pool stays unchanged.
 
 ## AC-4: An unknown user cannot donate
 
