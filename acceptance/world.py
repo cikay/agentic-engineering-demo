@@ -7,7 +7,7 @@ developer's own containers or data.
 
 There are two ways to get a running app:
 - fresh_app(): remove everything first. For tests about starting and stopping.
-- shared_app(): start the app once, and only clear the tables between tests.
+- shared_app(): start the app once, and create the tables again for each test.
   This is much faster. Use it for normal features.
 
 What the app must provide:
@@ -26,6 +26,7 @@ import urllib.request
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "docker-compose.yml"
@@ -129,18 +130,15 @@ class World:
 
         Redis is not cleared, because no feature saves data there yet.
         """
-        if not World.shared_app_is_running:
+        if World.shared_app_is_running:
+            result = self.alembic("downgrade", "base")
+            assert result.returncode == 0, result.stderr
+        else:
             self.remove_app()
             self.start()
-            result = self.alembic("upgrade", "head")
-            assert result.returncode == 0, result.stderr
-            World.shared_app_is_running = True
-        tables = self.sql(
-            "SELECT string_agg(quote_ident(tablename), ',') FROM pg_tables "
-            "WHERE schemaname = 'public' AND tablename <> 'alembic_version'"
-        )
-        if tables:
-            self.sql(f"TRUNCATE {tables}")
+        result = self.alembic("upgrade", "head")
+        assert result.returncode == 0, result.stderr
+        World.shared_app_is_running = True
 
     def finish(self) -> None:
         """Clean up after a test. The shared app keeps running for the next test."""
@@ -149,7 +147,7 @@ class World:
 
     # Requests and the database
 
-    def request(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+    def request(self, method: str, path: str, body: dict | None = None) -> tuple[int, Any]:
         """Send a request to the API. Returns the HTTP status and the JSON answer."""
         request = urllib.request.Request(
             f"http://localhost:{PORT}{path}",

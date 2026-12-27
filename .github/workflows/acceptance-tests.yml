@@ -20,8 +20,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0  # the first check needs the code from main
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      # Tests that pass on the app from main do not check the new code.
+      - name: New scenarios must fail on the app from main
+        run: ./run-new-scenarios.sh
       # The script checks the specs, generates the tests and runs them in Docker.
-      - run: ./run-acceptance-tests.sh
+      - name: All scenarios must pass on the new code
+        run: ./run-acceptance-tests.sh

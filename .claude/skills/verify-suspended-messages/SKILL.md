@@ -78,8 +78,14 @@ docker compose -p suspended_messages_verify --env-file .env.example down --volum
 |---|---|---|
 | project-skeleton | `GET /health` | HTTP 200, `"status":"healthy"`, and `up` for postgresql, redis and worker |
 | project-skeleton | `GET /health` with Redis stopped | HTTP 503, `"status":"unhealthy"`, and `"redis":"down"` |
-| project-skeleton | `alembic upgrade head`, then `alembic current` | The newest file in `migrations/versions/`, for example `0002 (head)` |
+| project-skeleton | `alembic upgrade head`, then `alembic current` | The newest file in `migrations/versions/`, for example `0003 (head)` |
 | project-skeleton | `celery call test_job` | The worker log shows `test_job[<id>] succeeded` |
 | register-user | After `alembic upgrade head`: `POST /users` with `{"username": "ayse"}` | HTTP 201 with `id` and `username` |
 | register-user | The same request again | HTTP 409, `this username is already taken` |
 | register-user | `POST /users` with `{"username": "Ayse"}` | HTTP 422, the error explains the username rule |
+| donate-to-pool | After `alembic upgrade head`, before any donation: `GET /pool` | HTTP 200, `{"amount":"0.00"}` |
+| donate-to-pool | `POST /donations` with `{"user_id": "<id from POST /users>", "amount": "50"}` | HTTP 201 with `id` and `"amount":"50.00"`. `GET /pool` then shows `50.00` |
+| donate-to-pool | `GET /donations` | HTTP 200, the newest donation first, with `id`, `username`, `amount` and `created_at` |
+| donate-to-pool | `POST /donations` with `"amount": "0"` | HTTP 422, the error explains the amount rule |
+| donate-to-pool | `POST /donations` with the number `50` as the amount | HTTP 422, `an amount must be text` |
+| donate-to-pool | `POST /donations` with `"user_id": "abc"` | HTTP 404, `this user does not exist` |

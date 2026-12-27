@@ -48,6 +48,14 @@ The containers use the code in your folder, so you do not need a new build:
 
 The answer has the user ID and the username.
 
+## Donate to the pool
+
+Use the `id` from the answer above as the `user_id`. The amount is text.
+
+    curl -X POST http://localhost:8000/donations -H "Content-Type: application/json" -d '{"user_id": "<id>", "amount": "50"}'
+    curl http://localhost:8000/pool
+    curl http://localhost:8000/donations
+
 ## Stop
 
     docker compose down
@@ -63,3 +71,20 @@ Your data stays. To delete the data too, add `--volumes`.
 
     docker compose run --rm --build tests     # unit tests
     ./run-acceptance-tests.sh                 # acceptance tests, uses its own containers
+    ./run-new-scenarios.sh                    # new scenarios on the app from main, all must fail
+
+### Checks on each pull request
+
+GitHub Actions runs two steps:
+
+1. **New and changed scenarios on the app from `main`.** Every one must fail. A scenario that passes without the new code does not check it. The migration files come from the pull request, so that the new tables exist.
+2. **All scenarios on the new code.** Every one must pass.
+
+Limits of the first step:
+
+- A test stops at its first failure. If the setup (`Given`) already uses the new feature, the `Then` steps never run, so an empty `Then` is not found.
+- For the same reason, a scenario with one good `Then` and one empty `Then` looks correct.
+- Every error counts as a failure, not only a failed `assert`. Examples are a mistake in the test code, or a Docker problem after the start check.
+- A scenario with only new wording, or for something that already works, passes on `main`. The step then fails, and there is no exception for this yet.
+- It compares only the scenarios in `spec.md`, not the test functions in `acceptance/steps/`. If only a test function changes, its scenario does not run on `main`. A person must check that change in the review.
+- It shows that a test fails without the new code. It does not show that the test finds every mistake in the new code.

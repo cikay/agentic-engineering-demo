@@ -6,6 +6,7 @@ Usage: python -m acceptance.generator SPEC_JSON SPEC_MD OUT_PY
 import json
 import re
 import sys
+from collections.abc import Iterator
 
 
 def fill(text: str, row: dict[str, str]) -> str:
@@ -14,6 +15,19 @@ def fill(text: str, row: dict[str, str]) -> str:
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+
+
+def cases(ir: dict) -> Iterator[tuple[str, str, list[str]]]:
+    """Each test of a spec: its function name, its label and its steps."""
+    number = 0
+    for scenario in ir["scenarios"]:
+        for row in scenario["examples"] or [{}]:
+            number += 1
+            label = scenario["name"]
+            if row:
+                label += " (" + ", ".join(f"{k}={v}" for k, v in row.items()) + ")"
+            steps = [fill(step["text"], row) for step in ir["background"] + scenario["steps"]]
+            yield f"test_{number:02d}_{slug(label)}", label, steps
 
 
 def generate(ir: dict, spec_path: str) -> str:
@@ -41,18 +55,10 @@ def generate(ir: dict, spec_path: str) -> str:
         "    yield world",
         "    world.finish()",
     ]
-    number = 0
-    for scenario in ir["scenarios"]:
-        for row in scenario["examples"] or [{}]:
-            number += 1
-            label = scenario["name"]
-            if row:
-                label += " (" + ", ".join(f"{k}={v}" for k, v in row.items()) + ")"
-            source = f"{spec_path}: {label}"
-            lines += ["", "", f"def test_{number:02d}_{slug(label)}(world):"]
-            for step in ir["background"] + scenario["steps"]:
-                text = fill(step["text"], row)
-                lines.append(f"    run_step(world, {source!r}, {text!r})")
+    for name, label, steps in cases(ir):
+        source = f"{spec_path}: {label}"
+        lines += ["", "", f"def {name}(world):", f"    {source!r}"]
+        lines += [f"    run_step(world, {source!r}, {text!r})" for text in steps]
     return "\n".join(lines) + "\n"
 
 

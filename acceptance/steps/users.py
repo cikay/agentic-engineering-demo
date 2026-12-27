@@ -26,7 +26,7 @@ REFUSED = {
 @dataclass
 class Users:
     answers: list[Answer] = field(default_factory=list)  # one per registration
-    first_user_id: str = ""
+    ids: dict[str, str] = field(default_factory=dict)  # username -> user ID, from the setup
 
 
 def register(world: World, body: dict) -> Answer:
@@ -59,10 +59,18 @@ def no_users(world: World) -> None:
 
 @step('"([^"]*)" is registered')
 def user_exists(world: World, username: str) -> None:
-    world.shared_app()
+    users = world.data(Users)
+    if not users.ids:  # the first user of this test
+        world.shared_app()
     answer = register(world, {"username": username})
     assert_accepted(answer)
-    world.data(Users).first_user_id = str(answer[1]["id"])
+    users.ids[username] = str(answer[1]["id"])
+
+
+@step(r"(\d+) users are registered")
+def users_exist(world: World, count: str) -> None:
+    for number in range(1, int(count) + 1):
+        user_exists(world, f"user_{number}")
 
 
 @step('a new user registers as "([^"]*)"')
@@ -119,7 +127,7 @@ def registration_refused(world: World, message: str) -> None:
 
 @step('the user ID of "([^"]*)" is unchanged')
 def user_id_unchanged(world: World, username: str) -> None:
-    assert saved_id(world, username) == world.data(Users).first_user_id
+    assert saved_id(world, username) == world.data(Users).ids[username]
 
 
 @step(r"exactly (\d+) registration is accepted")
