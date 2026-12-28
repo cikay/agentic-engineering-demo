@@ -71,20 +71,21 @@ Your data stays. To delete the data too, add `--volumes`.
 
     docker compose run --rm --build tests     # unit tests
     ./run-acceptance-tests.sh                 # acceptance tests, uses its own containers
-    ./run-new-scenarios.sh                    # new scenarios on the app from main, all must fail
+    ./run-new-scenarios.sh                    # new scenarios on the app without the new code, all must fail
 
 ### Checks on each pull request
 
 GitHub Actions runs two steps:
 
-1. **New and changed scenarios on the app from `main`.** Every one must fail. A scenario that passes without the new code does not check it. The migration files come from the pull request, so that the new tables exist.
+1. **New and changed scenarios on the app from the base branch**, normally `main`. A failed step does not stop the test here. The migration files come from the pull request, so that the new tables exist. Two rules:
+   - Every new or changed scenario must fail. A scenario that passes without the new code does not check it.
+   - Every new `Then` function must fail at least once. A `Then` that never fails may be empty.
 2. **All scenarios on the new code.** Every one must pass.
 
 Limits of the first step:
 
-- A test stops at its first failure. If the setup (`Given`) already uses the new feature, the `Then` steps never run, so an empty `Then` is not found.
-- For the same reason, a scenario with one good `Then` and one empty `Then` looks correct.
+- A `Then` that checks only the HTTP status, and not the value, is not found. It fails without the new code, so it looks correct.
 - Every error counts as a failure, not only a failed `assert`. Examples are a mistake in the test code, or a Docker problem after the start check.
-- A scenario with only new wording, or for something that already works, passes on `main`. The step then fails, and there is no exception for this yet.
-- It compares only the scenarios in `spec.md`, not the test functions in `acceptance/steps/`. If only a test function changes, its scenario does not run on `main`. A person must check that change in the review.
+- A scenario with only new wording, or a scenario or new `Then` function for something that already works, never fails on the base branch. The step then fails, and there is no exception for this yet.
+- It compares only the scenarios in `spec.md`, not the test functions in `acceptance/steps/`. If only a test function changes, its scenario does not run on the base branch. A person must check that change in the review.
 - It shows that a test fails without the new code. It does not show that the test finds every mistake in the new code.
