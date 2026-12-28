@@ -24,7 +24,7 @@ Acceptance specs are `spec.md` files (Gherkin) in each feature folder.
 Run everything: `./run-acceptance-tests.sh`. Extra arguments go to pytest, for example `-k worker`.
 The tests run in 4 parallel groups, each with its own Compose project and port (18000 to 18003). Use `-n 0` to run them one after another. Do not start the script twice at the same time.
 
-`./run-new-scenarios.sh` runs only the new and changed scenarios, on `app/` from `origin/main`. The migration files in `migrations/versions/` are from your branch, so that the new tables exist. Every one must fail. GitHub Actions runs it before the full tests.
+`./run-new-scenarios.sh` runs only the new and changed scenarios, on `app/` from the base branch (default: `origin/main`). The migration files in `migrations/versions/` are from your branch, so that the new tables exist. Every one must fail, and every new `Then` function must fail at least once. After a failed step, the test continues with the next step, only in this run. GitHub Actions runs it before the full tests.
 
 - `acceptance/new_scenarios.py`: finds these scenarios, runs them in a temporary copy, and checks the results.
 - `acceptance/generator.py`: turns scenarios into test functions. It should rarely change.
