@@ -84,7 +84,7 @@ GitHub Actions runs two steps:
 
 Limits of the first step:
 
-- A `Then` that checks only the HTTP status, and not the value, is not found. It fails without the new code, so it looks correct.
+- A `Then` that checks only the HTTP status, and not the value, is not found. It fails without the new code, so it looks correct. Only a `Then` that never fails is found. The only difference between these two pull requests is one `Then` function. In [the first](https://github.com/cikay/agentic-engineering-demo/pull/7) it is complete, and CI passes. In [the second](https://github.com/cikay/agentic-engineering-demo/pull/5) it is empty, and CI fails.
 - Every error counts as a failure, not only a failed `assert`. Examples are a mistake in the test code, or a Docker problem after the start check.
 - A scenario with only new wording, or a scenario or new `Then` function for something that already works, never fails on the base branch. The step then fails, and there is no exception for this yet.
 - It compares only the scenarios in `spec.md`, not the test functions in `acceptance/steps/`. If only a test function changes, its scenario does not run on the base branch. A person must check that change in the review.
