@@ -8,3 +8,4 @@ __pycache__/
 .coverage
 .claude/settings.local.json
 .DS_Store
+suspended_messages.egg-info/
