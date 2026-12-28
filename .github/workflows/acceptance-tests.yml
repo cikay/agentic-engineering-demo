@@ -20,13 +20,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0  # the first check needs the code from main
+          fetch-depth: 0  # the first check needs the code from the base branch
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      # Tests that pass on the app from main do not check the new code.
-      - name: New scenarios must fail on the app from main
-        run: ./run-new-scenarios.sh
+      # Scenarios and Then functions that never fail there do not check the new code.
+      - name: New scenarios must fail on the app from the base branch
+        env:
+          BASE: ${{ github.base_ref }}
+        run: ./run-new-scenarios.sh "origin/$BASE"
       # The script checks the specs, generates the tests and runs them in Docker.
       - name: All scenarios must pass on the new code
         run: ./run-acceptance-tests.sh

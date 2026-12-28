@@ -1,15 +1,18 @@
-"""Run the new and changed scenarios on the app from main. Every one must fail.
+"""Run the new and changed scenarios on the app from the base branch.
 
-A new scenario that passes without the new code does not check the new code.
+The base branch is the branch that the pull request goes into. Two rules:
+- Every new or changed scenario must fail there. If it passes, it does not check the new code.
+- Every new Then function must fail there at least once. If it never fails, it may be empty.
 
-Usage: python -m acceptance.new_scenarios [BRANCH]     (default: origin/main)
+Usage: python -m acceptance.new_scenarios [BASE]     (default: origin/main)
 
-It works in a temporary copy of the project: app/ and migrations/ come from the branch,
+It works in a temporary copy of the project: app/ and migrations/ come from the base branch,
 everything else comes from your folder. The migration files in migrations/versions/ are yours
 too. Without the new tables, a test would stop in its setup, before it checks anything.
 """
 
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -21,6 +24,7 @@ from pathlib import Path
 from acceptance.check import main as check_specs
 from acceptance.dae_gherkin import parse_spec
 from acceptance.generator import cases, generate
+from acceptance.handlers import STEPS
 
 ROOT = Path(__file__).resolve().parent.parent
 OLD_CODE = ("app", "migrations")
@@ -34,11 +38,44 @@ finally:
 """
 # For pytest: a test that fails is correct, and a test that passes is an error.
 MUST_FAIL = "\n\npytestmark = pytest.mark.xfail(strict=True)\n"
-# pytest calls this after each test. It adds the scenario, the step and the error to the output.
+# After a failed step, the test continues with the next step, so that every Then runs.
+# Each parallel group saves the sentences of its failed steps in its own file.
 CONFTEST = """
+import os
+from pathlib import Path
+
 import pytest
 
+from acceptance import handlers
 
+GROUP = os.environ.get("PYTEST_XDIST_WORKER", "main")
+FAILED_STEPS = Path(__file__).with_name(f"failed_steps_{GROUP}.txt")
+normal_run_step = handlers.run_step
+errors = []
+
+
+def run_step(world, source, text):
+    try:
+        normal_run_step(world, source, text)
+    except AssertionError as error:
+        errors.append(str(error).removeprefix(source))
+        with FAILED_STEPS.open("a", encoding="utf-8") as file:
+            file.write(text + "\\n")
+
+
+handlers.run_step = run_step  # the generated tests import this one
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_pyfunc_call(pyfuncitem):
+    errors.clear()
+    result = yield
+    if errors:
+        raise AssertionError(pyfuncitem.function.__doc__ + "".join(errors))
+    return result
+
+
+# pytest calls this after each test. It adds the scenario, the steps and the errors to the output.
 @pytest.hookimpl(wrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     report = yield
@@ -47,6 +84,12 @@ def pytest_runtest_makereport(item, call):
     elif report.failed:  # the test passed, which is wrong
         report.longrepr = f"{item.function.__doc__}\\n  every step passed without the new code"
     return report
+"""
+PRINT_PATTERNS = """
+import json
+from acceptance.handlers import STEPS, load_steps
+load_steps()
+print(json.dumps([pattern.pattern for pattern, _ in STEPS]))
 """
 # Own containers and ports, so that this never touches the full test run.
 SETTINGS = {
@@ -60,7 +103,7 @@ def git(*args: str) -> bytes:
 
 
 def old_cases(commit: str) -> set[tuple[str, tuple[str, ...]]]:
-    """The label and steps of every test on main."""
+    """The label and steps of every test on the base branch."""
     found = set()
     for path in git("ls-tree", "-r", "--name-only", commit, "features").decode().splitlines():
         if path.endswith("/spec.md"):
@@ -70,12 +113,53 @@ def old_cases(commit: str) -> set[tuple[str, tuple[str, ...]]]:
 
 
 def new_tests(ir: dict, old: set[tuple[str, tuple[str, ...]]]) -> list[str]:
-    """The names of the tests that are not on main."""
+    """The names of the tests that are not on the base branch."""
     names = []
     for name, label, steps in cases(ir):
         if (label, tuple(steps)) not in old:
             names.append(name)
     return names
+
+
+def old_patterns(commit: str) -> set[str]:
+    """The pattern of every step function on the base branch."""
+    with tempfile.TemporaryDirectory() as folder:
+        with tarfile.open(fileobj=io.BytesIO(git("archive", commit, "acceptance"))) as old_code:
+            old_code.extractall(folder, filter="data")
+        result = run_python(Path(folder), "-c", PRINT_PATTERNS)
+    if result.returncode != 0:
+        sys.exit(f"{result.stdout}\nCould not load the step functions of the base branch.")
+    return set(json.loads(result.stdout))
+
+
+def find_function(text: str) -> tuple[str, str]:
+    """The name and the pattern of the function that runs this sentence."""
+    return next((func.__name__, p.pattern) for p, func in STEPS if p.fullmatch(text))
+
+
+def then_functions(ir: dict, old: set[tuple[str, tuple[str, ...]]]) -> dict[tuple[str, str], set]:
+    """The Then functions in the new tests, and the names of the scenarios that use them."""
+    found: dict[tuple[str, str], set] = {}
+    for scenario in ir["scenarios"]:
+        lines = ir["background"] + scenario["steps"]
+        only_this_scenario = {**ir, "scenarios": [scenario]}
+        for _, label, texts in cases(only_this_scenario):
+            if (label, tuple(texts)) in old:
+                continue
+            keyword = None
+            for line, text in zip(lines, texts, strict=True):
+                if line["keyword"] != "And":  # an And line has the type of the line before it
+                    keyword = line["keyword"]
+                if keyword == "Then":
+                    found.setdefault(find_function(text), set()).add(scenario["name"])
+    return found
+
+
+def failed_functions(copy: Path) -> set[tuple[str, str]]:
+    """Every function that failed at least once, from the files of all parallel groups."""
+    files = copy.glob("failed_steps_*.txt")
+    texts = {text for file in files for text in file.read_text(encoding="utf-8").splitlines()}
+    return {find_function(text) for text in texts}
 
 
 def copy_project(commit: str, copy: Path) -> None:
@@ -102,7 +186,7 @@ def run_python(copy: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def run_tests(copy: Path, new: dict[str, list[str]]) -> int:
-    """Run the new tests of each spec. Returns 0 if every one fails."""
+    """Run the new tests of each spec. Returns the exit code of pytest: 0 if every one fails."""
     (copy / "conftest.py").write_text(CONFTEST, encoding="utf-8")
     tests = []
     for spec_path, names in new.items():
@@ -125,11 +209,18 @@ def main(args: list[str]) -> int:
         return 1
 
     old = old_cases(commit)
+    known = old_patterns(commit)
     new = {}
+    new_thens: dict[tuple[str, str], list[str]] = {}
     for path in specs:
-        names = new_tests(parse_spec((ROOT / path).read_text(encoding="utf-8")), old)
+        ir = parse_spec((ROOT / path).read_text(encoding="utf-8"))
+        names = new_tests(ir, old)
         if names:
             new[path] = names
+        for (name, pattern), scenarios in then_functions(ir, old).items():
+            if pattern not in known:
+                lines = [f"{path}: {scenario}" for scenario in sorted(scenarios)]
+                new_thens.setdefault((name, pattern), []).extend(lines)
     if not new:
         print("No new scenarios.")
         return 0
@@ -140,12 +231,24 @@ def main(args: list[str]) -> int:
         start = run_python(copy, "-c", START_APP)
         if start.returncode != 0:
             print(start.stdout)
-            print("The app from main does not start, or a migration failed. No tests were run.")
+            print("The old app does not start, or a migration failed. No tests were run.")
             return 1
-        if run_tests(copy, new) != 0:
-            print("FAILED means: this test passes without the new code, so it does not check it.")
+        result = run_tests(copy, new)
+        if result not in (0, 1):  # 0: every test failed, 1: a test passed
+            print("pytest stopped with an error, so there is no result.")
             return 1
+        never_failed = sorted(new_thens.keys() - failed_functions(copy))
+
+    if result == 1:
+        print("FAILED means: this test passes without the new code, so it does not check it.")
+    for name, pattern in never_failed:
+        print(f"This new Then function never fails without the new code: {name}")
+        print(f"  sentence: {pattern}")
+        print("  used in:", *new_thens[name, pattern], sep="\n    ")
+    if result == 1 or never_failed:
+        return 1
     print("All new tests fail without the new code, as they should.")
+    print(f"Each of the {len(new_thens)} new Then functions fails at least once.")
     return 0
 
 
