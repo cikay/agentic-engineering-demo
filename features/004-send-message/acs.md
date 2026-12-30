@@ -1,5 +1,5 @@
 ---
-ac_count: 10
+ac_count: 9
 high_priority_count: 9
 discovered: 2026-12-29
 ---
@@ -66,7 +66,7 @@ A message with a user ID that is not registered, in the wrong format, or missing
 Priority: high
 Type: error
 
-A message text has 1 to 500 characters and is not only spaces. Any other text, or a missing one, is refused with an error that explains the rule. It does not count toward today's messages, and the pool stays unchanged.
+A message text has 1 to 500 characters and is not only spaces. Any other text, or a missing one, is refused with an error that explains the rule. A message that is not sent as text, for example a number, is refused with the error `a message must be text`. A refused message does not count toward today's messages, and the pool stays unchanged.
 
 ## AC-9: Messages at the same time
 
@@ -74,10 +74,3 @@ Priority: high
 Type: edge case
 
 When a user has one message left and sends several at the same moment, exactly one is accepted. When several users send at the same moment, the pool goes down by exactly 0.2 for each accepted message.
-
-## AC-10: The count stays after a restart
-
-Priority: medium
-Type: data lifecycle
-
-After the app stops and starts again, the messages that a user sent today still count.
