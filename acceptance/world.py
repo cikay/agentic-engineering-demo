@@ -216,3 +216,17 @@ class World:
             20,
             f"{count} saves in {table} did not wait at the same time",
         )
+
+    def wait_for_blocked(self, count: int) -> None:
+        """Wait until this many requests are blocked in PostgreSQL, for any reason.
+
+        Use it instead of wait_for_saves() when the app lets requests wait for each other
+        before they save.
+        """
+        waiting = "datname = current_database() AND wait_event_type = 'Lock'"
+        blocked = f"SELECT count(*) FROM pg_stat_activity WHERE {waiting}"
+        wait_until(
+            lambda: self.sql(blocked) == str(count),
+            20,
+            f"{count} requests did not wait at the same time",
+        )
