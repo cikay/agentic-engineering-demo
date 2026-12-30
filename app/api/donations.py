@@ -4,20 +4,14 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, BeforeValidator, PlainSerializer, WithJsonSchema
+from pydantic import BaseModel, PlainSerializer, WithJsonSchema
 
-from app.api.shared import ErrorResponse
-from app.domain.donations import AmountNotAllowed, UserNotFound
+from app.api.shared import ErrorResponse, UserId
+from app.domain.donations import AmountNotAllowed
+from app.domain.users import UserNotFound
 from app.services import donations
 
 router = APIRouter()
-
-
-def uuid_or_none(value: object) -> UUID | None:
-    try:
-        return UUID(str(value))
-    except ValueError:
-        return None
 
 
 # In answers an amount is text with 2 decimal places, for example "50.00".
@@ -25,10 +19,9 @@ Amount = Annotated[Decimal, PlainSerializer(lambda amount: f"{amount:.2f}", retu
 
 
 class DonateRequest(BaseModel):
-    # A user ID that is missing or not a UUID becomes None, and the service answers that the
-    # user does not exist. A missing amount becomes "", and the amount rule refuses it.
-    user_id: Annotated[UUID | None, BeforeValidator(uuid_or_none)] = None
+    user_id: UserId = None
     # Any type gets in here, so that donate() can give its own error. The API docs show text.
+    # A missing amount becomes "", and the amount rule refuses it.
     amount: Annotated[Any, WithJsonSchema({"type": "string"})] = ""
 
 

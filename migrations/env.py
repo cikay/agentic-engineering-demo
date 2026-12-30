@@ -4,7 +4,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from app.repositories import donations, users  # noqa: F401  # Alembic must know every table
+from app.repositories import donations, messages, users  # noqa: F401  # Alembic must know every table
 from app.repositories.database import Base, engine
 
 if context.config.config_file_name:

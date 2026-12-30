@@ -1,7 +1,8 @@
 from decimal import Decimal
 from uuid import UUID
 
-from app.domain.donations import Donation, UserNotFound, read_amount
+from app.domain.donations import Donation, read_amount
+from app.domain.users import UserNotFound
 from app.repositories import donations
 
 LIST_LIMIT = 50

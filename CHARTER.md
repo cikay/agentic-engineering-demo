@@ -14,17 +14,20 @@ A backend demo based on the "suspended coffee" idea. Some users donate. Other us
 
 Stack: Python, FastAPI, SQLAlchemy, PostgreSQL, Redis, Celery, Docker Compose.
 
-The code has five layers. Each layer may use only the layers listed for it.
+The code has six layers. Each layer may use only the layers listed for it.
 
 | Layer | Folder | Job | May use |
 |---|---|---|---|
-| API | `app/api/` | HTTP routes, input checks, error responses | services, domain |
-| Tasks | `app/tasks/` | Celery background and scheduled jobs | services, domain |
-| Services | `app/services/` | Use cases: donate, send message | repositories, domain |
-| Repositories | `app/repositories/` | PostgreSQL and Redis access | domain |
-| Domain | `app/domain/` | Business rules and errors | nothing |
+| API | `app/api/` | HTTP routes, input checks, error responses | composition, use cases, entities |
+| Tasks | `app/tasks/` | Celery background and scheduled jobs | composition, use cases, entities |
+| Composition | `app/composition.py` | Opens the database session and connects the use cases to the repositories | use cases, repositories |
+| Use cases | `app/services/` | The steps of each action: donate, send message | repositories, entities |
+| Repositories | `app/repositories/` | PostgreSQL and Redis access | entities |
+| Entities | `app/domain/` | Entities, business rules and errors | nothing |
 
-`app/main.py` connects the layers and may import all of them.
+`app/main.py` starts the API and may import all layers.
+
+Each of the folders `app/services/`, `app/repositories/` and `app/domain/` has a `factories.py`. It creates the use cases, repositories or entities. Only the send message feature uses this structure now. Users and donations still have the old structure.
 
 Data rules:
 

@@ -24,11 +24,6 @@ class AmountNotAllowed(Exception):
         )
 
 
-class UserNotFound(Exception):
-    def __init__(self) -> None:
-        super().__init__("this user does not exist")
-
-
 def read_amount(text: str) -> Decimal:
     if not AMOUNT.fullmatch(text):
         raise AmountNotAllowed

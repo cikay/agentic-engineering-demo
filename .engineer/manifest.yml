@@ -23,15 +23,18 @@ architecture:
     - name: tasks
       paths: ["app/tasks/**"]
       may_not_import: [api, repositories]
+    - name: composition
+      paths: ["app/composition.py"]
+      may_not_import: [api, tasks]
     - name: services
       paths: ["app/services/**"]
-      may_not_import: [api, tasks]
+      may_not_import: [api, tasks, composition]
     - name: repositories
       paths: ["app/repositories/**"]
-      may_not_import: [api, tasks, services]
+      may_not_import: [api, tasks, composition, services]
     - name: domain
       paths: ["app/domain/**"]
-      may_not_import: [api, tasks, services, repositories]
+      may_not_import: [api, tasks, composition, services, repositories]
 
 quality_thresholds:
   crap_max: 30
