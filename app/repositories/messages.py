@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import DateTime, ForeignKey, String, func, insert, select, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from app.domain.messages import MessageEntity, Usage
+from app.domain.messages import MAX_LENGTH, MessageEntity, Usage
 from app.repositories import database
 from app.repositories.donations import PoolRow
 from app.repositories.users import UserRow
@@ -16,7 +16,7 @@ class MessageRow(database.Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
-    text: Mapped[str] = mapped_column(String(500))
+    text: Mapped[str] = mapped_column(String(MAX_LENGTH))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )

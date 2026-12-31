@@ -48,7 +48,8 @@ created: 2026-12-30
 - **Donations also wait for the lock**, because they change the same row. They need no new code.
 
 ## Not in this plan
-- A text with a character that PostgreSQL can't save (the "null" character) gives an error 500.
+- A text with a character that PostgreSQL can't save gives an error 500, and nothing is saved. Examples are the "null" character and half of an emoji (`"\ud800"`). Normal emojis work.
+- A message that waits for the lock exactly at midnight (UTC) can be refused by mistake, because its "today" is still the old day but it also counts messages of the new day. This is very rare, and no user can send too many messages because of it.
 - Redis cache and Celery jobs. This feature does not need them.
 
 ## Order of work

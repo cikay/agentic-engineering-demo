@@ -56,6 +56,14 @@ Use the `id` from the answer above as the `user_id`. The amount is text.
     curl http://localhost:8000/pool
     curl http://localhost:8000/donations
 
+## Send a message
+
+Use the `id` of a registered user as the `user_id`.
+
+    curl -X POST http://localhost:8000/messages -H "Content-Type: application/json" -d '{"user_id": "<id>", "text": "Hello"}'
+
+The answer is `your message is received`, and the pool goes down by 0.2. A user without quota gets the error `you hit your limit`. The quota rule is in `CHARTER.md`.
+
 ## Stop
 
     docker compose down

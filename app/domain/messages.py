@@ -26,7 +26,7 @@ class Usage:
 
 class MessageNotAllowed(Exception):
     def __init__(self) -> None:
-        super().__init__("a message has 1 to 500 characters and is not only spaces")
+        super().__init__(f"a message has 1 to {MAX_LENGTH} characters and is not only spaces")
 
 
 class LimitReached(Exception):
@@ -39,15 +39,14 @@ def check_text(text: str) -> None:
         raise MessageNotAllowed
 
 
-def daily_quota(pool_amount: Decimal, all_messages_today: int, users: int) -> Decimal:
+def daily_quota(usage: Usage) -> Decimal:
     """The money that each user can spend today. It is the same for all users."""
     # Today's messages already took money from the pool. Without adding it back, each message
     # would lower the quota of everybody.
-    pool_today = pool_amount + COST_PER_MESSAGE * all_messages_today
-    return pool_today / (users * QUOTA_DAYS)
+    pool_today = usage.pool_amount + COST_PER_MESSAGE * usage.all_messages_today
+    return pool_today / (usage.users * QUOTA_DAYS)
 
 
-def check_quota(quota: Decimal, user_messages_today: int) -> None:
-    remaining_quota = quota - COST_PER_MESSAGE * user_messages_today
-    if remaining_quota < COST_PER_MESSAGE:
-        raise LimitReached
+def is_quota_sufficient(usage: Usage) -> bool:
+    remaining_quota = daily_quota(usage) - COST_PER_MESSAGE * usage.user_messages_today
+    return remaining_quota >= COST_PER_MESSAGE
