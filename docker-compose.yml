@@ -51,6 +51,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
       POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env}
+    ports:
+      # Without POSTGRES_PORT, Docker takes a free port, so the parallel tests do not collide.
+      - "127.0.0.1:${POSTGRES_PORT:-0}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

@@ -24,6 +24,11 @@ class UsernameTaken(Exception):
         super().__init__("this username is already taken")
 
 
+class UserNotFound(Exception):
+    def __init__(self) -> None:
+        super().__init__("this user does not exist")
+
+
 def check_username(username: str) -> None:
     if not USERNAME.fullmatch(username):
         raise UsernameNotAllowed
