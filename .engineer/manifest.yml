@@ -25,7 +25,7 @@ architecture:
       may_not_import: [api, repositories]
     - name: composition
       paths: ["app/composition.py"]
-      may_not_import: [api, tasks]
+      may_not_import: [api, tasks, domain]
     - name: services
       paths: ["app/services/**"]
       may_not_import: [api, tasks, composition]

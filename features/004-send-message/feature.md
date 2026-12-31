@@ -2,7 +2,7 @@
 slug: send-message
 title: Send a message within the quota
 outcome: A registered user can send messages until the daily quota, and each message takes 0.2 from the pool.
-status: ready
+status: done
 autonomy_level: low
 assignee: local
 area: messages

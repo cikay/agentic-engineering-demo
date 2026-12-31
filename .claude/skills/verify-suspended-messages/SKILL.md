@@ -78,7 +78,7 @@ docker compose -p suspended_messages_verify --env-file .env.example down --volum
 |---|---|---|
 | project-skeleton | `GET /health` | HTTP 200, `"status":"healthy"`, and `up` for postgresql, redis and worker |
 | project-skeleton | `GET /health` with Redis stopped | HTTP 503, `"status":"unhealthy"`, and `"redis":"down"` |
-| project-skeleton | `alembic upgrade head`, then `alembic current` | The newest file in `migrations/versions/`, for example `0003 (head)` |
+| project-skeleton | `alembic upgrade head`, then `alembic current` | The newest file in `migrations/versions/`, for example `0004 (head)` |
 | project-skeleton | `celery call test_job` | The worker log shows `test_job[<id>] succeeded` |
 | register-user | After `alembic upgrade head`: `POST /users` with `{"username": "ayse"}` | HTTP 201 with `id` and `username` |
 | register-user | The same request again | HTTP 409, `this username is already taken` |
@@ -89,3 +89,7 @@ docker compose -p suspended_messages_verify --env-file .env.example down --volum
 | donate-to-pool | `POST /donations` with `"amount": "0"` | HTTP 422, the error explains the amount rule |
 | donate-to-pool | `POST /donations` with the number `50` as the amount | HTTP 422, `an amount must be text` |
 | donate-to-pool | `POST /donations` with `"user_id": "abc"` | HTTP 404, `this user does not exist` |
+| send-message | After a donation of `50` with one user: `POST /messages` with `{"user_id": "<id from POST /users>", "text": "Hello"}` | HTTP 201, `{"reply":"your message is received"}`. `GET /pool` then shows `49.80` |
+| send-message | The same request 7 more times, then once more | The first 7: HTTP 201. The last one: HTTP 429, `you hit your limit`, and `GET /pool` stays at `48.40` |
+| send-message | `POST /messages` with only spaces as the text | HTTP 422, the error explains the text rule |
+| send-message | `POST /messages` with `"user_id": "abc"` | HTTP 404, `this user does not exist` |

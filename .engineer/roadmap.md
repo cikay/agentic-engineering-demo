@@ -8,6 +8,6 @@
       Includes a health check endpoint
 - [x] **Register a user** `id:register-user` priority:2 status:shipped area:users → feature:002-register-user
 - [x] **Donate fake money to the pool** `id:donate-to-pool` priority:3 status:shipped area:donations → feature:003-donate-to-pool
-- [ ] **Send a message within the quota** `id:send-message` priority:4 status:in-progress area:messages → feature:004-send-message
+- [x] **Send a message within the quota** `id:send-message` priority:4 status:shipped area:messages → feature:004-send-message
 
 <!-- /DAE-ROADMAP -->
